@@ -197,7 +197,7 @@ const TripeForm: FC<TripeFormProps> = ({ onClose }) => {
             </div>
             <div>
               <Label icon={<Calendar size={22} />} text="Date de départ" required />
-              <div className={box}>
+              <div className={`${box} date-time-box`}>
                 <Calendar size={18} className="text-[#1255d6]" />
                 <input type="date" value={dDate} onChange={(e) => setDDate(e.target.value)} className={field} />
                 <Clock size={18} className="text-[#1255d6]" />
@@ -208,7 +208,7 @@ const TripeForm: FC<TripeFormProps> = ({ onClose }) => {
 
             <div>
               <Label icon={<Calendar size={22} />} text="Date d'arrivée" required />
-              <div className={box}>
+              <div className={`${box} date-time-box`}>
                 <Calendar size={18} className="text-[#1255d6]" />
                 <input type="date" value={aDate} min={dDate || undefined} onChange={(e) => setADate(e.target.value)} className={field} />
                 <Clock size={18} className="text-[#1255d6]" />
