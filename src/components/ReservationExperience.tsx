@@ -242,12 +242,6 @@ export default function ReservationExperience() {
     return Array.from(byId.entries()).sort((a, b) => a[1].localeCompare(b[1]));
   }, [allReservations]);
 
-  // Ports connus (noms des trajets) : l'assistant les reconnaît plus sûrement
-  const knownPlaces = useMemo(
-    () => Array.from(new Set(trip.flatMap((item) => [item.from, item.to]).filter(Boolean))),
-    [trip]
-  );
-
   const stats = useMemo(() => {
     const total = reservations.length;
     const confirmed = reservations.filter((r) => estConfirmee(r.status)).length;
@@ -502,15 +496,9 @@ export default function ReservationExperience() {
           {activeTab === "assistant" && (
             <AssistantReservationsPage
               reservations={reservations}
-              reservation={selectedReservation ?? undefined}
-              knownPlaces={knownPlaces}
               verifyReservation={verifyAssistantReservation}
               createReservation={createAssistantReservation}
-              cancelReservation={(id) => updateReservationStatus(id, "Annulée")}
               onReservationCreated={handleAssistantCreated}
-              onReservationUpdated={(updated) =>
-                setReservations((current) => current.map((item) => (item.id === updated.id ? updated : item)))
-              }
             />
           )}
           {activeTab === "availability" && (
