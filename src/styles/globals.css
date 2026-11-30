@@ -339,3 +339,76 @@ html {
     flex-wrap: wrap;
   }
 }
+
+/* =========================================================
+   PRÉSENTATION TÉLÉPHONE : en-têtes aérés et cartes compactes
+========================================================= */
+@media (max-width: 767px) {
+  /* La recherche prend toute la ligne : plus de chevauchement */
+  .app-main .flex.flex-wrap:not(.flex-col) > .relative:has(> input[placeholder^="Rechercher"]) {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+  .app-main input[placeholder^="Rechercher"] {
+    height: 2.75rem;
+    text-overflow: ellipsis;
+  }
+  .app-main .flex.flex-wrap.gap-4:has(> .relative > input[placeholder^="Rechercher"]) {
+    gap: 0.5rem;
+  }
+
+  /* Titres plus équilibrés */
+  .app-main h1 {
+    font-size: 1.3rem;
+  }
+
+  /* Cartes de statistiques : 2 par ligne */
+  .app-main .grid:is(.xl\:grid-cols-5:not(.md\:grid-cols-3), .sm\:grid-cols-2.xl\:grid-cols-4) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .app-main .grid:is(.xl\:grid-cols-5:not(.md\:grid-cols-3), .sm\:grid-cols-2.xl\:grid-cols-4) > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .app-main .grid:is(.xl\:grid-cols-5:not(.md\:grid-cols-3), .sm\:grid-cols-2.xl\:grid-cols-4) > * {
+    border-radius: 1rem;
+    overflow-wrap: anywhere;
+  }
+  /* Contenu d'une carte : marges réduites, icône au-dessus du texte */
+  .app-main .grid:is(.xl\:grid-cols-5:not(.md\:grid-cols-3), .sm\:grid-cols-2.xl\:grid-cols-4) > * > [data-slot="card-content"],
+  .app-main .grid:is(.xl\:grid-cols-5:not(.md\:grid-cols-3), .sm\:grid-cols-2.xl\:grid-cols-4) > div.p-4,
+  .app-main .grid:is(.xl\:grid-cols-5:not(.md\:grid-cols-3), .sm\:grid-cols-2.xl\:grid-cols-4) > div.p-3 {
+    padding: 0.75rem;
+  }
+  .app-main .grid:is(.xl\:grid-cols-5:not(.md\:grid-cols-3), .sm\:grid-cols-2.xl\:grid-cols-4) .flex:has(> :is(.rounded-full, .rounded-xl):first-child > svg),
+  .app-main .grid:is(.xl\:grid-cols-5:not(.md\:grid-cols-3), .sm\:grid-cols-2.xl\:grid-cols-4) > .flex:has(> :is(.rounded-full, .rounded-xl):first-child > svg) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+  .app-main .grid:is(.xl\:grid-cols-5:not(.md\:grid-cols-3), .sm\:grid-cols-2.xl\:grid-cols-4) :is(.rounded-full, .rounded-xl):first-child:has(> svg) {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .app-main .grid:is(.xl\:grid-cols-5:not(.md\:grid-cols-3), .sm\:grid-cols-2.xl\:grid-cols-4) :is(.rounded-full, .rounded-xl):first-child > svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .app-main .grid:is(.xl\:grid-cols-5:not(.md\:grid-cols-3), .sm\:grid-cols-2.xl\:grid-cols-4) :is(.text-2xl, .text-3xl) {
+    font-size: 1.3rem;
+    line-height: 1.3;
+    white-space: normal;
+  }
+  /* Évolution en % : jamais coupée au milieu */
+  .app-main .grid.xl\:grid-cols-5 p.flex:has(> b) {
+    flex-wrap: wrap;
+    column-gap: 0.25rem;
+  }
+  .app-main .grid.xl\:grid-cols-5 p.flex > b {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .app-main .grid.xl\:grid-cols-5 p.text-2xl.truncate {
+    font-size: 1.15rem;
+  }
+}
