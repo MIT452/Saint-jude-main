@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
-  Bot,
   CheckCheck,
   CheckCircle2,
   HelpCircle,
@@ -21,6 +20,9 @@ import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader } from "./ui/card";
 import { detectIntent, strip } from "./reservationParser";
 import BotMessage from "./BotMessage";
+import AssistantProfile, { AssistantAvatar, useAssistantProfile } from "./AssistantProfile";
+import { useSelector } from "react-redux";
+import type { RootState } from "../redux";
 
 // Les types restent importables depuis ce fichier, comme avant
 export type { ReservationDraft, ReservationQuote } from "./reservationParser";
@@ -114,6 +116,15 @@ export default function AssistantChat({
   onReservationUpdated,
   cancelReservation,
 }: AssistantChatProps) {
+  const profile = useAssistantProfile();
+  // Photo ajoutée par l'utilisateur à l'inscription ou dans « Mon profil » (conservée sur cet appareil)
+  const userId = useSelector((state: RootState) => state.users.currentUser?.id);
+  let userPhoto: string | null = null;
+  try {
+    userPhoto = localStorage.getItem(`profilePhoto:${String(userId ?? "")}`);
+  } catch {
+    userPhoto = null;
+  }
   const [messages, setMessages] = useState<ChatMessage[]>(() => [makeWelcome()]);
   const [question, setQuestion] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -384,25 +395,20 @@ export default function AssistantChat({
 
   return (
     <Card className="flex h-full flex-col overflow-hidden rounded-2xl border border-blue-100 bg-blue-50/40 shadow-sm">
-      <CardHeader className="border-b border-blue-100 bg-gradient-to-r from-blue-50 to-white px-5 py-4">
+      <CardHeader className="border-b border-blue-100 bg-gradient-to-r from-blue-50 to-white px-3 py-3 sm:px-5 sm:py-4">
         <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-700 ring-4 ring-blue-50">
-              <Bot className="h-8 w-8" />
-            </span>
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <AssistantProfile />
             <div className="min-w-0">
-              <h2 className="text-xl font-semibold leading-tight text-slate-900">
-                Assistant IA – Réservations
+              <h2 className="text-lg font-semibold leading-tight text-slate-900 sm:text-xl">
+                {profile.name}
               </h2>
               <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
                 <span className="inline-flex items-center gap-1.5 font-medium text-emerald-600">
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />
                   En ligne
                 </span>
-                <span>
-                  Je peux vous aider à gérer vos réservations, vérifier la disponibilité des bateaux
-                  et répondre à vos questions.
-                </span>
+                <span>Assistant IA – Réservations</span>
               </p>
             </div>
           </div>
@@ -421,20 +427,26 @@ export default function AssistantChat({
       </CardHeader>
 
       <CardContent className="flex h-[560px] flex-col gap-3 p-0">
-        <div className="flex-1 space-y-5 overflow-y-auto px-5 pb-2 pt-5">
+        <div className="flex-1 space-y-5 overflow-y-auto px-3 pb-2 pt-5 sm:px-5">
           {messages.map((m) => {
             const mine = m.role === "user";
             const isLast = m.id === lastMessageId;
             const showChoices = !isLoading && isLast && !!m.choices?.length;
             return (
-              <div key={m.id} className={`flex items-end gap-3 ${mine ? "flex-row-reverse" : ""}`}>
-                <span
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-                    mine ? "bg-blue-600 text-white" : "bg-blue-100 text-blue-700"
-                  }`}
-                >
-                  {mine ? <User className="h-5 w-5" /> : <Bot className="h-5 w-5" />}
-                </span>
+              <div key={m.id} className={`flex items-end gap-2 sm:gap-3 ${mine ? "flex-row-reverse" : ""}`}>
+                {mine && userPhoto ? (
+                  <img
+                    src={userPhoto}
+                    alt="Votre photo"
+                    className="h-8 w-8 shrink-0 rounded-full object-cover sm:h-10 sm:w-10"
+                  />
+                ) : mine ? (
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white sm:h-10 sm:w-10">
+                    <User className="h-5 w-5" />
+                  </span>
+                ) : (
+                  <AssistantAvatar className="h-8 w-8 sm:h-10 sm:w-10" />
+                )}
 
                 <div className={`flex max-w-[78%] flex-col gap-2 ${mine ? "items-end" : "items-start"}`}>
                   <div
@@ -453,7 +465,7 @@ export default function AssistantChat({
                         <CheckCircle2 className="h-4 w-4" /> Terminé
                       </span>
                     )}
-                    {m.md ? <BotMessage text={m.content} /> : m.content}
+                    {m.md ? <BotMessage text={m.content} /> : m.welcome ? profile.welcome : m.content}
 
                     {m.welcome && (
                       <div className="mt-2">
@@ -545,9 +557,7 @@ export default function AssistantChat({
 
           {isLoading && (
             <div className="flex items-end gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-700">
-                <Bot className="h-5 w-5" />
-              </span>
+              <AssistantAvatar className="h-8 w-8 sm:h-10 sm:w-10" />
               <div className="flex items-center gap-1 rounded-2xl rounded-bl-md bg-blue-100/70 px-4 py-3.5">
                 <span className="h-2 w-2 animate-bounce rounded-full bg-blue-400 [animation-delay:-0.3s]" />
                 <span className="h-2 w-2 animate-bounce rounded-full bg-blue-400 [animation-delay:-0.15s]" />
@@ -558,7 +568,7 @@ export default function AssistantChat({
           <div ref={bottomRef} />
         </div>
 
-        <div className="px-5">
+        <div className="px-3 sm:px-5">
           <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-slate-800">
             <Zap className="h-4 w-4 fill-blue-600 text-blue-600" />
             Suggestions rapides
@@ -580,7 +590,7 @@ export default function AssistantChat({
         </div>
 
         <form
-          className="flex items-center gap-3 border-t border-blue-100 bg-white px-5 py-4"
+          className="flex items-center gap-2 border-t border-blue-100 bg-white px-3 py-3 sm:gap-3 sm:px-5 sm:py-4"
           onSubmit={sendMessage}
         >
           <button
@@ -595,7 +605,7 @@ export default function AssistantChat({
             onChange={(e) => setQuestion(e.target.value)}
             placeholder={listening ? "Je vous écoute…" : "Écrivez votre question ici..."}
             aria-label="Message pour l’IA"
-            className="h-12 min-w-0 flex-1 rounded-full border border-slate-200 bg-white px-5 text-sm outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+            className="h-12 min-w-0 flex-1 rounded-full border border-slate-200 bg-white px-4 text-sm outline-none sm:px-5 placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
           />
           <Button
             type="button"
