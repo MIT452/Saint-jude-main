@@ -1100,9 +1100,7 @@ function SideColumn({
         <Card className="bg-blue-50/60">
           <CardContent className="space-y-3 p-4">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-700 text-white">
-                <Bot className="h-5 w-5" />
-              </span>
+              <ChatbotAvatar className="h-11 w-11" />
               <div>
                 <p className="font-semibold text-blue-900">Assistant IA</p>
                 <p className="text-xs text-muted-foreground">Posez vos questions sur les réservations.</p>
@@ -1189,9 +1187,7 @@ function SideColumn({
 
       <div className="rounded-xl bg-gradient-to-br from-blue-700 to-blue-900 p-4 text-white shadow-md">
         <div className="flex items-start gap-3">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/15">
-            <Bot className="h-7 w-7" />
-          </span>
+          <ChatbotAvatar className="h-14 w-14" />
           <div>
             <p className="text-lg font-semibold">Besoin d’aide ?</p>
             <p className="text-sm text-blue-100">L’assistant IA est disponible pour vos réservations.</p>
@@ -1576,7 +1572,7 @@ function AvailabilityPanel({
                   <MessageCircle className="mr-2 h-4 w-4" /> Discuter avec l’assistant
                 </Button>
               </div>
-              <RobotIllustration />
+              <ChatbotAvatar className="h-20 w-20" />
             </CardContent>
           </Card>
         </div>
@@ -1613,6 +1609,28 @@ function StatBox({
   );
 }
 
+// Photo ronde de l'assistant (public/chatbot.jpg) ; retombe sur l'icône robot si l'image manque
+function ChatbotAvatar({ className = "h-10 w-10" }: { className?: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <span
+        className={`flex shrink-0 items-center justify-center rounded-full bg-blue-700 text-white shadow-md ${className}`}
+      >
+        <Bot className="h-1/2 w-1/2" />
+      </span>
+    );
+  }
+  return (
+    <img
+      src="/chatbot.jpg"
+      alt="Assistant IA"
+      onError={() => setFailed(true)}
+      className={`shrink-0 rounded-full border-2 border-white object-cover shadow-md ring-2 ring-blue-200 ${className}`}
+    />
+  );
+}
+
 // Illustration utilisée quand le bateau n'a pas de photo
 function ShipIllustration({ small = false }: { small?: boolean }) {
   return (
@@ -1645,23 +1663,6 @@ function ShipIllustration({ small = false }: { small?: boolean }) {
         <rect x="70" y="44" width="6" height="4" />
         <rect x="82" y="44" width="6" height="4" />
       </g>
-    </svg>
-  );
-}
-
-function RobotIllustration() {
-  return (
-    <svg viewBox="0 0 80 96" className="h-24 w-20 shrink-0" aria-hidden="true">
-      <line x1="40" y1="6" x2="40" y2="16" stroke="#1d4ed8" strokeWidth="3" />
-      <circle cx="40" cy="5" r="4" fill="#3b82f6" />
-      <rect x="14" y="16" width="52" height="36" rx="14" fill="#e0f2fe" stroke="#1d4ed8" strokeWidth="3" />
-      <rect x="22" y="26" width="36" height="16" rx="8" fill="#1e3a8a" />
-      <circle cx="32" cy="34" r="3.5" fill="#38bdf8" />
-      <circle cx="48" cy="34" r="3.5" fill="#38bdf8" />
-      <rect x="20" y="56" width="40" height="28" rx="10" fill="#e0f2fe" stroke="#1d4ed8" strokeWidth="3" />
-      <circle cx="40" cy="70" r="5" fill="#3b82f6" />
-      <rect x="6" y="60" width="10" height="18" rx="5" fill="#bfdbfe" stroke="#1d4ed8" strokeWidth="2" />
-      <rect x="64" y="60" width="10" height="18" rx="5" fill="#bfdbfe" stroke="#1d4ed8" strokeWidth="2" />
     </svg>
   );
 }
