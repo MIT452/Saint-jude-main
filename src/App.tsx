@@ -99,10 +99,10 @@ const App = () => {
   }
 
   return (
-    <div className="size-full flex bg-background">
+    <div className="flex h-[100dvh] w-full flex-col bg-background md:flex-row">
       <Sidebar activeTab={safeTab} onTabChange={setActiveTab} />
-      <main className="w-full h-[100vh] overflow-auto">
-        <div className="p-4">
+      <main className="app-main min-h-0 w-full min-w-0 flex-1 overflow-auto md:h-[100dvh] md:flex-initial">
+        <div className="p-2 sm:p-4">
           {renderContent()}
         </div>
         <ToastContainer

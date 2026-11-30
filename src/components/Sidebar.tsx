@@ -69,20 +69,28 @@ const Sidebar: FC<SidebarProps> = ({ activeTab, onTabChange }) => {
   return (
     <>
       {/* Bouton mobile */}
-      <div className="md:hidden p-2">
+      <div className="md:hidden flex shrink-0 items-center gap-2 border-b border-sidebar-border bg-sidebar px-2 py-1">
         <Button
           variant="ghost"
-          onClick={() => setIsMobileOpen(!isMobileOpen)}
-          className="text-sidebar-foreground"
+          onClick={() => {
+            setIsCollapsed(false);
+            setIsMobileOpen(!isMobileOpen);
+          }}
+          className="h-11 w-11 text-sidebar-foreground"
+          aria-label="Ouvrir le menu"
+          aria-expanded={isMobileOpen}
+          data-testid="menu-btn"
         >
-          {isMobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          <Menu className="h-5 w-5" />
         </Button>
+        <Ship className="h-5 w-5 text-sidebar-primary" />
+        <span className="font-semibold text-sidebar-foreground">SaintJUDE</span>
       </div>
 
       {/* Sidebar */}
       <div
         className={cn(
-          "bg-sidebar border-r border-sidebar-border h-screen flex flex-col transition-all duration-300 fixed md:static top-0 left-0 z-50",
+          "bg-sidebar border-r border-sidebar-border h-[100dvh] max-w-[85vw] flex flex-col transition-all duration-300 fixed md:static top-0 left-0 z-50",
           isCollapsed ? "w-20" : "w-72",
           isMobileOpen ? "translate-x-0" : "-translate-x-full",
           "md:translate-x-0"
@@ -105,6 +113,14 @@ const Sidebar: FC<SidebarProps> = ({ activeTab, onTabChange }) => {
               </div>
             </div>
           )}
+          <Button
+            variant="ghost"
+            onClick={() => setIsMobileOpen(false)}
+            className="ml-auto h-11 w-11 text-sidebar-foreground md:hidden"
+            aria-label="Fermer le menu"
+          >
+            <X className="h-5 w-5" />
+          </Button>
           <Button
             variant="ghost"
             size="lg"
